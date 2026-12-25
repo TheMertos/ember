@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Link metadata. Never holds secret material (ciphertext lives in SecretBlob).
+model Link {
+  id          String   @id
+  label       String
+  kind        String // text | file
+  mode        Int // 1 plain, 2 passphrase
+  state       String // pending | viewed | revoked | burned | expired
+  createdBy   String // mcp | panel
+  createdAt   Int // unix seconds
+  expiresAt   Int
+  viewedAt    Int?
+  endedAt     Int?
+  attempts    Int      @default(0)
+  maxAttempts Int      @default(5)
+  verifier    String? // hex SHA-256(proof), passphrase mode only
+  sizeBucket  Int
+
+  @@index([state, expiresAt])
+}
+
+// Ciphertext only: nonce || ct || tag. Deleted on consume/revoke/expiry.
+model SecretBlob {
+  id   String @id
+  data Bytes
+}
+
+model AuditEvent {
+  id      Int     @id @default(autoincrement())
+  ts      Int
+  actor   String // mcp | panel | recipient | system
+  action  String
+  linkId  String?
+  label   String?
+  kind    String?
+  outcome String
+
+  @@index([ts])
+}
+
+model Operator {
+  id            Int    @id
+  passwordHash  String
+  totpSecretEnc String // AES-256-GCM(EMBER_MASTER_KEY)
+  activated     Boolean @default(false)
+  createdAt     Int
+}
+
+model Session {
+  id         String @id // sha256 of cookie token
+  csrf       String
+  createdAt  Int
+  lastSeenAt Int
+  expiresAt  Int
+}
+
+model LoginFailure {
+  key   String @id // ip:<addr> | global
+  count Int
+  first Int
+  until Int?
+}
+
+model SetupToken {
+  id        Int    @id
+  tokenHash String
+  createdAt Int
+}
+
+model Approval {
+  id          String  @id
+  payloadHash String
+  summary     String // non-secret human readable summary
+  state       String // pending | approved | denied | used
+  createdAt   Int
+  expiresAt   Int
+}
