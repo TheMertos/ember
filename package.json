@@ -17,6 +17,8 @@
     "mcp": "node bin/ember-mcp",
     "admin": "node bin/ember-admin",
     "db:generate": "prisma generate",
+    "prebuild": "prisma generate",
+    "pretest": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
