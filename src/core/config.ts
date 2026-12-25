@@ -43,6 +43,7 @@ const Env = z.object({
   EMBER_BEHIND_PROXY: bool,
   EMBER_TRUSTED_PROXIES: list(","),
   EMBER_RETENTION_DAYS: int(30, 1, 3650),
+  EMBER_REVEAL_RATE_PER_MIN: int(30, 1, 10000),
 });
 
 export type Config = {
@@ -66,6 +67,7 @@ export type Config = {
   behindProxy: boolean;
   trustedProxies: string[];
   retentionDays: number;
+  revealRatePerMin: number;
 };
 
 export class ConfigError extends Error {}
@@ -127,6 +129,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     behindProxy,
     trustedProxies: e.EMBER_TRUSTED_PROXIES,
     retentionDays: e.EMBER_RETENTION_DAYS,
+    revealRatePerMin: e.EMBER_REVEAL_RATE_PER_MIN,
   };
 }
 
@@ -151,6 +154,7 @@ export function publicConfigView(c: Config) {
     behindProxy: c.behindProxy,
     trustedProxies: c.trustedProxies.length,
     retentionDays: c.retentionDays,
+    revealRatePerMin: c.revealRatePerMin,
   };
 }
 

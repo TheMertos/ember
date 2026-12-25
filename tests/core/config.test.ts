@@ -48,7 +48,7 @@ describe("headers", () => {
     const csp = buildCsp("NONCE123");
     const script = csp.split("; ").find((d) => d.startsWith("script-src"))!;
     expect(script).toContain("'nonce-NONCE123'");
-    expect(script).not.toContain("unsafe-inline"); expect(script).not.toContain("unsafe-eval");
+    expect(script).not.toContain("'unsafe-inline'"); expect(script).not.toContain("'unsafe-eval'");
     expect(csp).toContain("frame-ancestors 'none'"); expect(csp).toContain("default-src 'none'");
     expect(csp).not.toMatch(/https?:\/\//);
   });

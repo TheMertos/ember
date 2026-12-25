@@ -4,6 +4,7 @@ import { ID_RE } from "@/core/link";
 import * as store from "@/core/store";
 import { clientIp, hit, json, readJson, sameOrigin, unavailable } from "@/server/http";
 import { getRuntime } from "@/server/runtime";
+import { log } from "@/core/log";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -16,7 +17,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const { cfg, db } = await getRuntime();
   if (!sameOrigin(req, cfg)) return json({ error: "bad_origin" }, 403);
   const ip = clientIp(req, cfg);
-  if (!hit(`reveal:${ip}`, 30, 60_000) || !hit("reveal:global", 600, 60_000)) return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
+  if (!hit(`reveal:${ip}`, cfg.revealRatePerMin, 60_000) || !hit("reveal:global", 600, 60_000)) {
+    log("warn", "reveal rate limited", { ip, route: "reveal" });
+    return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
+  }
   const { id } = await ctx.params;
   const body = (await readJson(req, 512)) as { proof?: unknown } | undefined;
   if (body === undefined || typeof body !== "object" || body === null) return unavailable();
