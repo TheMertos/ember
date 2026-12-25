@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+// Headless MCP stdio entrypoint. Nothing but JSON-RPC may be written to stdout.
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+const bundle = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "mcp.mjs");
+if (!existsSync(bundle)) {
+  process.stderr.write("ember-mcp: dist/mcp.mjs missing; run `yarn build:mcp`\n");
+  process.exit(2);
+}
+await import(bundle);
