@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
-import fs from "node:fs";
 import { makeDb, cleanScratch } from "../helpers";
 import * as store from "@/core/store";
 import { newId } from "@/core/link";

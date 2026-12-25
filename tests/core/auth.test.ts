@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
-import fs from "node:fs";
 import * as OTPAuth from "otpauth";
 import { makeDb, testConfig, cleanScratch } from "../helpers";
 import * as auth from "@/core/auth";

@@ -101,7 +101,7 @@ All variables are read once at start (a bad value stops the process). Defaults i
 ```bash
 yarn lint && yarn typecheck && yarn test   # eslint (+security), tsc, vitest (serial)
 yarn build && yarn e2e                     # standalone build, Playwright on the built server
-yarn audit:deps && yarn licenses && yarn sbom
+yarn audit:deps && yarn license-check && yarn sbom
 yarn admin reset-operator                  # lost TOTP/password: removes the operator, prints a new setup token
 ```
 

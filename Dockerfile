@@ -10,12 +10,16 @@ RUN yarn install --frozen-lockfile
 COPY . .
 RUN yarn build
 # Prisma CLI isolated (standalone output does not contain it); used only by the entrypoint for `migrate deploy`.
-RUN npm install --prefix /opt/prisma-cli --no-save --no-audit --no-fund prisma@7.10.1
+RUN npm install --prefix /opt/prisma-cli --no-save --no-audit --no-fund prisma@7.10.1 \
+ && DATABASE_URL=file:/tmp/prime.sqlite node /opt/prisma-cli/node_modules/prisma/build/index.js migrate deploy --config /app/prisma.config.ts >/dev/null \
+ && rm -f /tmp/prime.sqlite* # primes the schema engine binary into /opt/prisma-cli (rootfs is read-only at runtime)
 
 FROM node:26-bookworm-slim AS runner
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 HOME=/tmp \
     EMBER_DB_PATH=/data/ember.sqlite EMBER_PASSPHRASE_DIR=/data/passphrases NODE_PATH=/opt/prisma-cli/node_modules
-RUN groupadd --gid 10001 ember && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin ember \
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --gid 10001 ember && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin ember \
  && mkdir /data && chown 10001:10001 /data && chmod 700 /data
 WORKDIR /app
 COPY --from=build --chown=0:0 /app/.next/standalone ./

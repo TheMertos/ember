@@ -1,0 +1,30 @@
+== eslint
+   exit 1
+== tsc
+   exit 0
+== vitest
+   exit 0
+== prisma-migrate-fresh
+   exit 1
+== build-standalone
+   exit 0
+== playwright-e2e
+   exit 0
+== audit-prod
+   exit 0
+== licenses
+   exit 1
+== docker-build
+   exit 0
+
+GATE                     EXIT
+eslint                   1
+tsc                      0
+vitest                   0
+prisma-migrate-fresh     1
+build-standalone         0
+playwright-e2e           0
+audit-prod               0
+licenses                 1
+docker-build             0
+GATES exit=3
