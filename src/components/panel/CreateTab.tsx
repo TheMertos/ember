@@ -1,7 +1,7 @@
 "use client";
 import { ActionIcon, Alert, Button, Card, Group, NativeSelect, NumberInput, SegmentedControl, Stack, Switch, Text, TextInput, Textarea } from "@mantine/core";
 import { IconCheck, IconCopy, IconDice5, IconFile, IconLock, IconPlus } from "@tabler/icons-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { b64uEncode } from "@/core/b64";
 import { deriveKeys, seal, verifierOf, type Record_ } from "@/core/envelope";
@@ -27,7 +27,7 @@ export function CreateTab({ settings }: { settings: Settings; onCreated: () => v
   const secretRef = useRef<HTMLTextAreaElement | null>(null);
   const passRef = useRef<HTMLInputElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const resultPass = useRef<HTMLInputElement | null>(null);
+  const lastPass = useRef("");
   const [kind, setKind] = useState<"text" | "file">("text");
   const [fileName, setFileName] = useState<string | null>(null);
   const [ttl, setTtl] = useState("86400");
@@ -39,10 +39,6 @@ export function CreateTab({ settings }: { settings: Settings; onCreated: () => v
   const [copied, setCopied] = useState(false);
   const [bad, setBad] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (url && hadPass && resultPass.current) resultPass.current.value = lastPass.current;
-  }, [url, hadPass]);
-  const lastPass = useRef("");
 
   async function create() {
     setBad(null);
@@ -100,7 +96,7 @@ export function CreateTab({ settings }: { settings: Settings; onCreated: () => v
           <Alert color="green" icon={<IconCheck size={18} />} title={t("linkReady")}>{t("linkNote")}</Alert>
           <Text className="link-box" data-testid="created-url">{url}</Text>
           <Group><Button leftSection={copied ? <IconCheck size={18} /> : <IconCopy size={18} />} onClick={() => void copy(url)} data-testid="copy-link">{copied ? t("copied") : t("copy")}</Button></Group>
-          {hadPass && <TextInput ref={resultPass} label={t("rPassphrase")} readOnly data-testid="created-pass" styles={{ input: { fontSize: 16, fontFamily: "var(--mantine-font-family-monospace)" } }} />}
+          {hadPass && <TextInput ref={(el) => { if (el) el.value = lastPass.current; }} label={t("rPassphrase")} readOnly data-testid="created-pass" styles={{ input: { fontSize: 16, fontFamily: "var(--mantine-font-family-monospace)" } }} />}
           <Group><Button variant="default" leftSection={<IconPlus size={18} />} onClick={() => { lastPass.current = ""; setUrl(null); setUsePass(false); }} data-testid="create-another">{t("newLink")}</Button></Group>
         </Stack>
       </Card>

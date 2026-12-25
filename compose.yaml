@@ -1,0 +1,27 @@
+# docker compose up -d   (requires the variables below; see .env.example)
+services:
+  ember:
+    image: ember:local
+    build: .
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "10001:10001"
+    ports:
+      - "127.0.0.1:${EMBER_PORT:-3000}:3000" # loopback only: put `tailscale serve` or your TLS proxy in front
+    volumes:
+      - ember-data:/data
+      - ${EMBER_HOST_SOURCE_DIR:-./data/sources}:/sources:ro # optional: directory for `file` sources (chmod 0600 files)
+    environment:
+      EMBER_MODE: ${EMBER_MODE:?set EMBER_MODE=tailscale|public}
+      EMBER_BASE_URL: ${EMBER_BASE_URL:?set EMBER_BASE_URL (https origin used in links)}
+      EMBER_MASTER_KEY: ${EMBER_MASTER_KEY:?set EMBER_MASTER_KEY (openssl rand -hex 32)}
+      EMBER_BEHIND_PROXY: ${EMBER_BEHIND_PROXY:-false}
+      EMBER_TRUSTED_PROXIES: ${EMBER_TRUSTED_PROXIES:-}
+      EMBER_PANEL_ENABLED: ${EMBER_PANEL_ENABLED:-}
+      EMBER_SOURCE_DIRS: /sources
+      EMBER_REQUIRE_APPROVAL: ${EMBER_REQUIRE_APPROVAL:-false}
+      EMBER_ALLOW_LITERAL_VALUES: ${EMBER_ALLOW_LITERAL_VALUES:-false}
+volumes:
+  ember-data:

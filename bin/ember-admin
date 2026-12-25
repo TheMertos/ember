@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+// Host admin CLI: `yarn admin reset-operator` | `yarn admin status`
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+const bundle = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "admin.mjs");
+if (!existsSync(bundle)) {
+  process.stderr.write("ember-admin: dist/admin.mjs missing; run `yarn build:mcp`\n");
+  process.exit(2);
+}
+await import(bundle);

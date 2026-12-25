@@ -1,0 +1,30 @@
+# Native systemd USER unit. Install:
+#   mkdir -p ~/.config/systemd/user ~/.config/ember ~/.local/share/ember
+#   cp deploy/ember.service ~/.config/systemd/user/ && cp .env.example ~/.config/ember/ember.env && chmod 600 ~/.config/ember/ember.env
+#   (edit ember.env: EMBER_MODE, EMBER_BASE_URL, EMBER_MASTER_KEY, EMBER_DB_PATH, PORT)
+#   systemctl --user daemon-reload && systemctl --user enable --now ember.service
+# The first start prints the one-time setup token to the journal: journalctl --user -u ember -n 20
+[Unit]
+Description=EMBER one-time secret links (Next.js standalone)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/projects/ember
+EnvironmentFile=%h/.config/ember/ember.env
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=HOSTNAME=127.0.0.1
+# user units do not inherit your shell PATH: point PATH at the directory that contains `node` (check: dirname $(which node))
+Environment=PATH=%h/.hermes/node/bin:/usr/local/bin:/usr/bin:/bin
+ExecStartPre=/bin/sh -c 'DATABASE_URL="file:$EMBER_DB_PATH" node node_modules/prisma/build/index.js migrate deploy >/dev/null'
+ExecStart=/usr/bin/env node .next/standalone/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

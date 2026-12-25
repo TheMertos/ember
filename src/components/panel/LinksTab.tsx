@@ -31,8 +31,8 @@ export function LinksTab() {
               <Text size="xs" c="dimmed">{l.kind} · {l.mode === 2 ? "🔑 " : ""}{t("created")} {fmt(l.createdAt, lang)} · {t("by")} {l.createdBy}</Text>
               <Text size="xs" c="dimmed">{t("expires")} {fmt(l.expiresAt, lang)}{l.viewedAt ? ` · ${t("viewedAt")} ${fmt(l.viewedAt, lang)}` : ""}</Text>
             </Stack>
-            <Stack gap={6} align="flex-end">
-              <Badge color={color[l.state] ?? "gray"} data-testid="state">{t(`st_${l.state}` as Key)}</Badge>
+            <Stack gap={6} align="flex-end" style={{ flexShrink: 0 }}>
+              <Badge color={color[l.state] ?? "gray"} data-testid="state" styles={{ root: { overflow: "visible", maxWidth: "none", flexShrink: 0 }, label: { overflow: "visible", textOverflow: "clip" } }}>{t(`st_${l.state}` as Key)}</Badge>
               {l.state === "pending" && <Button size="compact-sm" color="red" variant="light" leftSection={<IconTrash size={14} />} onClick={() => setConfirm(l)} data-testid="revoke">{t("revoke")}</Button>}
             </Stack>
           </Group>

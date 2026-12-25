@@ -112,10 +112,10 @@ describe("createLink service", () => {
   it("client-side created links (panel) are ingested as opaque ciphertext", async () => {
     const { ingestClientLink } = await import("@/core/service");
     const id = "A".repeat(22);
-    await ingestClientLink(db, cfg, { id, label: "ui", kind: "text", mode: 1, ttlSeconds: 600, maxAttempts: 5, verifier: null, expiresAt: Math.floor(Date.now() / 1000) + 600, data: new Uint8Array(40).fill(7), sizeBucket: 256 });
+    await ingestClientLink(db, cfg, { id, label: "ui", kind: "text", mode: 1, ttlSeconds: 600, maxAttempts: 5, verifier: null, expiresAt: Math.floor(Date.now() / 1000) + 600, data: new Uint8Array(300).fill(7), sizeBucket: 256 });
     expect((await store.getLink(db, id))?.createdBy).toBe("panel");
-    await expect(ingestClientLink(db, cfg, { id, label: "ui", kind: "text", mode: 1, ttlSeconds: 600, maxAttempts: 5, verifier: null, expiresAt: Math.floor(Date.now() / 1000) + 600, data: new Uint8Array(40), sizeBucket: 256 })).rejects.toMatchObject({ code: "duplicate" });
-    await expect(ingestClientLink(db, cfg, { id: "B".repeat(22), label: "ui", kind: "text", mode: 2, ttlSeconds: 600, maxAttempts: 5, verifier: null, expiresAt: Math.floor(Date.now() / 1000) + 600, data: new Uint8Array(40), sizeBucket: 256 })).rejects.toMatchObject({ code: "invalid_params" });
+    await expect(ingestClientLink(db, cfg, { id, label: "ui", kind: "text", mode: 1, ttlSeconds: 600, maxAttempts: 5, verifier: null, expiresAt: Math.floor(Date.now() / 1000) + 600, data: new Uint8Array(300), sizeBucket: 256 })).rejects.toMatchObject({ code: "duplicate" });
+    await expect(ingestClientLink(db, cfg, { id: "B".repeat(22), label: "ui", kind: "text", mode: 2, ttlSeconds: 600, maxAttempts: 5, verifier: null, expiresAt: Math.floor(Date.now() / 1000) + 600, data: new Uint8Array(300), sizeBucket: 256 })).rejects.toMatchObject({ code: "invalid_params" });
     void b64uDecode;
   });
 });

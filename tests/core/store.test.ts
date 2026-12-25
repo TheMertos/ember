@@ -5,14 +5,14 @@ import * as store from "@/core/store";
 import { newId } from "@/core/link";
 import type { Db } from "@/core/db";
 
-let db: Db; let dir: string;
+let db: Db;
 const now = () => Math.floor(Date.now() / 1000);
 const mk = (over: Partial<store.NewLink> = {}): store.NewLink => ({
   id: newId(), label: "canary-label", kind: "text", mode: 1, createdBy: "mcp", expiresAt: now() + 600,
   maxAttempts: 5, verifier: null, sizeBucket: 256, data: new Uint8Array([1, 2, 3, 4]), ...over,
 });
 
-beforeEach(async () => { ({ db, dir } = await makeDb()); });
+beforeEach(async () => { ({ db } = await makeDb()); });
 afterAll(() => fs.rmSync(".scratch", { recursive: true, force: true }));
 
 describe("store", () => {

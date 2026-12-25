@@ -24,6 +24,8 @@ export function RevealView() {
   const [msg, setMsg] = useState<string | null>(null);
   const [working, setWorking] = useState<"derive" | "send">("send");
   const [shown, setShown] = useState(false);
+  const [mode, setMode] = useState<1 | 2 | null>(null);
+  const [revealedKind, setRevealedKind] = useState<{ kind: "text" | "file"; name: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export function RevealView() {
       return;
     }
     fragRef.current = f;
+    setMode(f.mode);
     setPhase("ready");
   }, [id]);
 
@@ -81,6 +84,7 @@ export function RevealView() {
       try {
         recRef.current = await open(keys, { id, mode: j.mode, expiresAt: j.expiresAt }, b64uDecode(j.data));
         fragRef.current = null;
+        setRevealedKind({ kind: recRef.current.kind, name: recRef.current.name ?? "" });
         setPhase("revealed");
       } catch {
         setPhase("failed");
@@ -113,7 +117,6 @@ export function RevealView() {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
-  const mode = fragRef.current?.mode;
   return (
     <Container size="xs" py="xl">
       <Stack gap="md">
@@ -144,7 +147,7 @@ export function RevealView() {
             {phase === "revealed" && (
               <Stack gap="sm" data-testid="r-revealed">
                 <Alert color="yellow" icon={<IconAlertCircle size={18} />}>{t("rRevealedNote")}</Alert>
-                {recRef.current?.kind === "text" ? (
+                {revealedKind?.kind === "text" ? (
                   <>
                     <Textarea
                       ref={secretRef}
@@ -163,7 +166,7 @@ export function RevealView() {
                   </>
                 ) : (
                   <Stack gap="xs">
-                    <Text size="sm" fw={500}>{t("rFile")}: <span data-testid="r-filename">{recRef.current?.name}</span></Text>
+                    <Text size="sm" fw={500}>{t("rFile")}: <span data-testid="r-filename">{revealedKind?.name}</span></Text>
                     <Group><Button leftSection={<IconDownload size={18} />} onClick={download} data-testid="r-download">{t("rDownload")}</Button></Group>
                   </Stack>
                 )}

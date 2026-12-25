@@ -382,6 +382,31 @@ test("panel: sign out ends the session; second login needs a fresh TOTP step (re
   await expect(panel.getByTestId("tab-create")).toBeVisible();
 });
 
+test("require_approval: preview creates nothing; the operator approves in the panel; the exact payload then succeeds once", async () => {
+  const strict = new Mcp({ EMBER_REQUIRE_APPROVAL: "true" });
+  await strict.init();
+  const args = { label: "needs approval", source: { type: "generate" } };
+  const first = await strict.tool("secret_link_create", args);
+  expect(first.json.status).toBe("approval_required");
+  expect(first.json.url).toBeUndefined();
+  const before = db().prepare("select count(*) c from Link where label=?").get("needs approval") as { c: number };
+  expect(before.c).toBe(0);
+  expect((await strict.tool("secret_link_create", { ...args, approval_id: first.json.approval_id })).json.error).toBe("approval_not_approved");
+  // the agent cannot approve itself: only the panel (session + CSRF) can
+  await panel.getByTestId("tab-approvals").click();
+  await expect(panel.getByTestId("approval-row")).toContainText("needs approval");
+  await panel.getByTestId("approve").click();
+  await expect(panel.getByTestId("approval-row")).toHaveCount(0);
+  const changed = await strict.tool("secret_link_create", { ...args, label: "other", approval_id: first.json.approval_id });
+  expect(changed.json.error).toBe("approval_hash_mismatch");
+  const ok = await strict.tool("secret_link_create", { ...args, approval_id: first.json.approval_id });
+  expect(ok.json.status).toBe("created");
+  recordUrl(ok.json.url);
+  expect((await strict.tool("secret_link_create", { ...args, approval_id: first.json.approval_id })).isError).toBe(true);
+  strict.close();
+  await panel.getByTestId("tab-links").click();
+});
+
 // ---------------- headers ----------------
 test("security headers on every route (tailscale + public mode)", async ({ request }) => {
   const idPath = "/s/AAAAAAAAAAAAAAAAAAAAAA";
@@ -466,6 +491,7 @@ test("screenshots: recipient + panel at 390/1440, light/dark, en/tr", async ({ b
     await panel.screenshot({ path: path.join(SHOTS, `panel-links-${tag}.png`) });
     await panel.getByTestId("tab-create").click();
     await panel.getByTestId("c-usepass").check({ force: true });
+    await panel.waitForTimeout(400);
     await panel.screenshot({ path: path.join(SHOTS, `panel-create-${tag}.png`) });
     if (w === 390 || scheme === "dark") {
       await panel.getByTestId("tab-settings").click();
@@ -492,6 +518,7 @@ test("panel: login throttling locks after repeated failures; correct credentials
   await p.getByTestId("login-code").fill(makeTotp(1));
   await p.getByTestId("login-submit").click();
   await expect(p.getByTestId("error-dialog-message")).toContainText("Too many attempts");
+  await p.waitForTimeout(600);
   await p.screenshot({ path: path.join(SHOTS, "panel-error-dialog-en-390.png") });
   await ctx.close();
 });

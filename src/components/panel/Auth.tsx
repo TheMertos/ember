@@ -1,6 +1,7 @@
 "use client";
 import { Alert, Button, Card, Group, Image, Stack, Text, TextInput, Title, Code } from "@mantine/core";
 import { IconCheck, IconKey, IconLogin, IconArrowRight } from "@tabler/icons-react";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useApp } from "../Providers";
@@ -34,8 +35,9 @@ export function LoginForm({ onDone }: { onDone: () => Promise<void> }) {
   );
 }
 
-export function SetupWizard({ onDone }: { onDone: () => Promise<void> }) {
+export function SetupWizard() {
   const { t, run } = useApp();
+  const router = useRouter();
   const tok = useRef<HTMLInputElement | null>(null);
   const pw = useRef<HTMLInputElement | null>(null);
   const code = useRef<HTMLInputElement | null>(null);
@@ -86,7 +88,7 @@ export function SetupWizard({ onDone }: { onDone: () => Promise<void> }) {
         {step === 3 && (
           <Stack gap="md">
             <Alert color="green" icon={<IconCheck size={18} />} data-testid="setup-done">{t("setupDone")}</Alert>
-            <Group><Button leftSection={<IconLogin size={18} />} onClick={() => { window.location.assign("/panel"); void onDone; }}>{t("signIn")}</Button></Group>
+            <Group><Button leftSection={<IconLogin size={18} />} onClick={() => router.push("/panel")}>{t("signIn")}</Button></Group>
           </Stack>
         )}
       </Stack>

@@ -1,5 +1,5 @@
 "use client";
-import { Container, Group, Loader, Stack, Tabs, Title, ActionIcon } from "@mantine/core";
+import { Box, Container, Group, Loader, Stack, Tabs, Title, ActionIcon } from "@mantine/core";
 import { IconChecklist, IconFlame, IconHistory, IconLink, IconLogout, IconPlus, IconSettings } from "@tabler/icons-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, setCsrf } from "@/lib/api";
@@ -53,16 +53,16 @@ export function PanelApp({ initial }: { initial: "login" | "setup" }) {
       {off && <Title order={4}>404</Title>}
       {!off && !sess && <Loader size="sm" />}
       {sess && !sess.authenticated && (
-        sess.state === "active" && initial !== "setup" ? <LoginForm onDone={load} /> : sess.state === "active" ? <LoginForm onDone={load} /> : <SetupWizard onDone={load} />
+        sess.state === "active" && initial !== "setup" ? <LoginForm onDone={load} /> : sess.state === "active" ? <LoginForm onDone={load} /> : <SetupWizard />
       )}
       {sess?.authenticated && settings && (
         <Tabs value={tab} onChange={(v) => setTab(v ?? "links")} keepMounted={false}>
-          <Tabs.List grow style={{ flexWrap: "nowrap", overflowX: "auto" }}>
-            <Tabs.Tab value="links" leftSection={<IconLink size={16} />} data-testid="tab-links">{t("tabLinks")}</Tabs.Tab>
-            <Tabs.Tab value="create" leftSection={<IconPlus size={16} />} data-testid="tab-create">{t("tabCreate")}</Tabs.Tab>
-            {settings.requireApproval && <Tabs.Tab value="approvals" leftSection={<IconChecklist size={16} />} data-testid="tab-approvals">{t("tabApprovals")}</Tabs.Tab>}
-            <Tabs.Tab value="audit" leftSection={<IconHistory size={16} />} data-testid="tab-audit">{t("tabAudit")}</Tabs.Tab>
-            <Tabs.Tab value="settings" leftSection={<IconSettings size={16} />} data-testid="tab-settings">{t("tabSettings")}</Tabs.Tab>
+          <Tabs.List style={{ flexWrap: "nowrap" }}>
+            <Tabs.Tab value="links" aria-label={t("tabLinks")} leftSection={<IconLink size={18} />} data-testid="tab-links"><Box visibleFrom="sm">{t("tabLinks")}</Box></Tabs.Tab>
+            <Tabs.Tab value="create" aria-label={t("tabCreate")} leftSection={<IconPlus size={18} />} data-testid="tab-create"><Box visibleFrom="sm">{t("tabCreate")}</Box></Tabs.Tab>
+            <Tabs.Tab value="approvals" aria-label={t("tabApprovals")} leftSection={<IconChecklist size={18} />} data-testid="tab-approvals"><Box visibleFrom="sm">{t("tabApprovals")}</Box></Tabs.Tab>
+            <Tabs.Tab value="audit" aria-label={t("tabAudit")} leftSection={<IconHistory size={18} />} data-testid="tab-audit"><Box visibleFrom="sm">{t("tabAudit")}</Box></Tabs.Tab>
+            <Tabs.Tab value="settings" aria-label={t("tabSettings")} leftSection={<IconSettings size={18} />} data-testid="tab-settings"><Box visibleFrom="sm">{t("tabSettings")}</Box></Tabs.Tab>
           </Tabs.List>
           <Stack mt="md">
             <Tabs.Panel value="links"><LinksTab /></Tabs.Panel>
