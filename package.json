@@ -1,0 +1,67 @@
+{
+  "name": "ember",
+  "version": "0.1.0",
+  "description": "EMBER: one-time secret links an AI agent can hand to a human without ever seeing the secret.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "NEXT_TELEMETRY_DISABLED=1 next build && node scripts/postbuild.mjs && yarn build:mcp",
+    "build:mcp": "node scripts/build-mcp.mjs",
+    "start": "node .next/standalone/server.js",
+    "mcp": "node bin/ember-mcp",
+    "admin": "node bin/ember-admin",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "audit:deps": "yarn audit --groups dependencies --level moderate",
+    "licenses": "node scripts/check-licenses.mjs",
+    "sbom": "node scripts/sbom.mjs"
+  },
+  "resolutions": {
+    "better-sqlite3": "12.11.1"
+  },
+  "dependencies": {
+    "@mantine/core": "^9.9.2",
+    "@mantine/hooks": "^9.9.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@tabler/icons-react": "^3.62.0",
+    "better-sqlite3": "12.11.1",
+    "hash-wasm": "^4.13.0",
+    "next": "16.5.3",
+    "otpauth": "^9.6.0",
+    "prisma": "7.10.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.2",
+    "react-dom": "^19.2",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@cyclonedx/cyclonedx-npm": "^7.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^24",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
+    "eslint-plugin-security": "^4.2.1",
+    "fast-check": "^5.0.1",
+    "license-checker-rseidelsohn": "^5.0.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^3.2.4"
+  }
+}

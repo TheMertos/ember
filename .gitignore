@@ -1,0 +1,16 @@
+node_modules/
+.next/
+dist/
+data/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db*
+src/generated/
+test-results/
+playwright-report/
+e2e-artifacts/
+.scratch/
+*.pem
+sbom.json
