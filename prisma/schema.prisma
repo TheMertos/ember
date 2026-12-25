@@ -51,6 +51,7 @@ model Operator {
   passwordHash  String
   totpSecretEnc String // AES-256-GCM(EMBER_MASTER_KEY)
   activated     Boolean @default(false)
+  lastTotpStep  Int     @default(0)
   createdAt     Int
 }
 

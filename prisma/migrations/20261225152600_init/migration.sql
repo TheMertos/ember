@@ -40,6 +40,7 @@ CREATE TABLE "Operator" (
     "passwordHash" TEXT NOT NULL,
     "totpSecretEnc" TEXT NOT NULL,
     "activated" BOOLEAN NOT NULL DEFAULT false,
+    "lastTotpStep" INTEGER NOT NULL DEFAULT 0,
     "createdAt" INTEGER NOT NULL
 );
 
