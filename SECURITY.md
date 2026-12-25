@@ -2,7 +2,7 @@
 
 EMBER handles secrets. Please report vulnerabilities privately; do not open a public issue.
 
-* Contact: info@mertyagci.de (subject `EMBER security`). A PGP key will be published with the first public release.
+* Contact: info@mertyagci.de (subject `EMBER security`).
 * Include: version/commit, mode (`local|tailscale|public`), reproduction steps, impact. Do **not** send real secrets.
 * Expect an acknowledgement within 7 days and a fix or mitigation plan within 30 days for confirmed issues.
 * Supported: the latest release / `main` only (pre-1.0).

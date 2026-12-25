@@ -2,7 +2,7 @@
 
 **One-time secret links for AI agents.** EMBER is the *outbound* counterpart of SecretFabric: instead of a human pasting a secret into a chat, an agent (over MCP) asks EMBER to hand a secret to a human through a **one-time link**. The human opens the link, presses **Reveal**, sees the secret exactly once, and it is destroyed. The model never needs to see the secret.
 
-> Status: v0.1, local repository. Apache-2.0. Not published.
+> Status: v0.1. MIT licensed.
 
 ## What it is / what it is not
 
@@ -48,8 +48,8 @@ EMBER refuses to start in `public` mode without `EMBER_BEHIND_PROXY=true` and `E
 yarn build && yarn build:mcp
 hermes mcp add ember \
   --env EMBER_MODE=tailscale EMBER_BASE_URL=https://<host>.<tailnet>.ts.net:8450 \
-        EMBER_DB_PATH=/root/.local/share/ember/ember.sqlite EMBER_SOURCE_DIRS=/root/ember-handoff \
-  --command node --args /root/projects/ember/bin/ember-mcp
+        EMBER_DB_PATH=$HOME/.local/share/ember/ember.sqlite EMBER_SOURCE_DIRS=$HOME/ember-handoff \
+  --command node --args /path/to/ember/bin/ember-mcp
 hermes mcp test ember     # expect 5 tools; start a new session afterwards
 ```
 The MCP process needs the same `EMBER_DB_PATH`/`EMBER_BASE_URL`/policy variables as the web process and the same OS user. It does **not** need the web server to be running. The MCP process does not need `EMBER_MASTER_KEY`; keep that and any token (SecretFabric) out of `config.yaml` where you can, and use `EMBER_SRC_*` variables only for values you accept to expose through the `env` source.
@@ -119,4 +119,4 @@ yarn admin reset-operator                  # lost TOTP/password: removes the ope
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

@@ -2,7 +2,7 @@
   "name": "ember",
   "version": "0.1.0",
   "description": "EMBER: one-time secret links an AI agent can hand to a human without ever seeing the secret.",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "packageManager": "yarn@1.22.22",
