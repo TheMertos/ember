@@ -24,6 +24,12 @@ describe("config", () => {
     expect(isTrustedProxy(c, "11.2.3.4")).toBe(false);
     expect(err({ ...pub, EMBER_BEHIND_PROXY: "true", EMBER_TRUSTED_PROXIES: "10.0.0.1", EMBER_PANEL_ENABLED: "true" })).toMatch(/MASTER_KEY/);
   });
+  it("the MCP/admin processes do not need the master key", () => {
+    const { EMBER_MASTER_KEY: _k, ...noKey } = base;
+    void _k;
+    expect(err(noKey)).toMatch(/MASTER_KEY/);
+    expect(loadConfig(noKey, { requireMasterKey: false }).masterKey).toBeNull();
+  });
   it("secure defaults: literal off, approval off, env prefix EMBER_SRC_, no source dirs", () => {
     const c = loadConfig(base);
     expect(c.allowLiteralValues).toBe(false);

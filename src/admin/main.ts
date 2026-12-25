@@ -5,7 +5,7 @@ import { operatorState, resetOperator } from "@/core/auth";
 
 async function main() {
   const cmd = process.argv[2];
-  const cfg = loadConfig();
+  const cfg = loadConfig(process.env, { requireMasterKey: false }); // the MCP/admin processes never need the TOTP master key
   const db = await openDb(cfg.dbPath);
   if (cmd === "reset-operator") {
     const tok = await resetOperator(db);

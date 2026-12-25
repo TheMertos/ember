@@ -46,12 +46,13 @@ EMBER refuses to start in `public` mode without `EMBER_BEHIND_PROXY=true` and `E
 
 ```bash
 yarn build && yarn build:mcp
-hermes mcp add ember --command node --args /root/projects/ember/bin/ember-mcp \
-  --env EMBER_MODE=tailscale EMBER_BASE_URL=https://<host>.<tailnet>.ts.net:8450 EMBER_DB_PATH=/root/.local/share/ember/ember.sqlite \
-  EMBER_SOURCE_DIRS=/root/ember-handoff EMBER_SRC_HANDOFF_TOKEN=... 
+hermes mcp add ember \
+  --env EMBER_MODE=tailscale EMBER_BASE_URL=https://<host>.<tailnet>.ts.net:8450 \
+        EMBER_DB_PATH=/root/.local/share/ember/ember.sqlite EMBER_SOURCE_DIRS=/root/ember-handoff \
+  --command node --args /root/projects/ember/bin/ember-mcp
 hermes mcp test ember     # expect 5 tools; start a new session afterwards
 ```
-The MCP process needs the same `EMBER_DB_PATH`/`EMBER_BASE_URL`/policy variables as the web process and the same OS user. It does **not** need the web server to be running. Never put `EMBER_MASTER_KEY` or other secrets in `config.yaml` (it is not needed by the MCP process unless you enable the panel there).
+The MCP process needs the same `EMBER_DB_PATH`/`EMBER_BASE_URL`/policy variables as the web process and the same OS user. It does **not** need the web server to be running. The MCP process does not need `EMBER_MASTER_KEY`; keep that and any token (SecretFabric) out of `config.yaml` where you can, and use `EMBER_SRC_*` variables only for values you accept to expose through the `env` source.
 
 ### Tools
 

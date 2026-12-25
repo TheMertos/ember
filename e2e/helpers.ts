@@ -13,7 +13,9 @@ export class Mcp {
   private pending = new Map<number, (v: any) => void>();
   private id = 1;
   constructor(extra: Record<string, string> = {}) {
-    this.p = spawn("node", ["bin/ember-mcp"], { cwd: ROOT, env: { ...process.env, ...env.serverEnv, ...extra } });
+    const { EMBER_MASTER_KEY: _omit, ...mcpEnv } = env.serverEnv; // the MCP process never gets the master key
+    void _omit;
+    this.p = spawn("node", ["bin/ember-mcp"], { cwd: ROOT, env: { ...process.env, ...mcpEnv, ...extra } });
     readline.createInterface({ input: this.p.stdout }).on("line", (l) => {
       let m: any;
       try { m = JSON.parse(l); } catch { throw new Error("non-JSON on MCP stdout: " + l.slice(0, 80)); }

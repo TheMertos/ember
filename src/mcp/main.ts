@@ -6,7 +6,7 @@ import { log } from "@/core/log";
 import { buildServer } from "./server";
 
 async function main() {
-  const cfg = loadConfig();
+  const cfg = loadConfig(process.env, { requireMasterKey: false }); // the MCP/admin processes never need the TOTP master key
   const db = await openDb(cfg.dbPath);
   try {
     await db.link.count();

@@ -76,7 +76,7 @@ function isLoopbackHost(h: string) {
   return h === "localhost" || h === "127.0.0.1" || h === "[::1]";
 }
 
-export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
+export function loadConfig(env: Record<string, string | undefined> = process.env, opts: { requireMasterKey?: boolean } = {}): Config {
   const parsed = Env.safeParse(env);
   if (!parsed.success) {
     throw new ConfigError(parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
@@ -103,7 +103,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   }
   if (e.EMBER_MAX_TTL_SECONDS < e.EMBER_DEFAULT_TTL_SECONDS) throw new ConfigError("EMBER_MAX_TTL_SECONDS must be >= EMBER_DEFAULT_TTL_SECONDS");
   const panelEnabled = e.EMBER_PANEL_ENABLED ?? e.EMBER_MODE !== "public";
-  if (panelEnabled && !e.EMBER_MASTER_KEY) throw new ConfigError("EMBER_MASTER_KEY is required when the panel is enabled");
+  if ((opts.requireMasterKey ?? true) && panelEnabled && !e.EMBER_MASTER_KEY) throw new ConfigError("EMBER_MASTER_KEY is required when the panel is enabled");
   for (const d of e.EMBER_SOURCE_DIRS) if (!path.isAbsolute(d)) throw new ConfigError("EMBER_SOURCE_DIRS entries must be absolute paths");
   const dbPath = resolveDbPath(e.EMBER_DB_PATH ?? "./data/ember.sqlite");
   const sfUrl = e.SECRET_FABRIC_URL || "";
