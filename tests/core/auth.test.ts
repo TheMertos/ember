@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import fs from "node:fs";
 import * as OTPAuth from "otpauth";
-import { makeDb, testConfig } from "../helpers";
+import { makeDb, testConfig, cleanScratch } from "../helpers";
 import * as auth from "@/core/auth";
 import type { Db } from "@/core/db";
 
 let db: Db; const cfg = testConfig();
-afterAll(() => fs.rmSync(".scratch", { recursive: true, force: true }));
+afterAll(() => cleanScratch());
 beforeEach(async () => { ({ db } = await makeDb()); });
 const code = (secret: string, ts = Date.now()) => new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32(secret), digits: 6, period: 30, algorithm: "SHA1" }).generate({ timestamp: ts });
 

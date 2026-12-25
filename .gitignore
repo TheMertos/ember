@@ -14,3 +14,4 @@ e2e-artifacts/
 .scratch/
 *.pem
 sbom.json
+.gates/

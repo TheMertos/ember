@@ -3,12 +3,12 @@
 # DOCKER=0 skips the image build.
 set -u
 cd "$(dirname "$0")/.."
-mkdir -p .scratch/gates
+mkdir -p .gates
 NAMES=(); CODES=()
-run() { local name=$1; shift; printf '== %s\n' "$name"; "$@" >".scratch/gates/$name.log" 2>&1; local c=$?; NAMES+=("$name"); CODES+=("$c"); printf '   exit %s\n' "$c"; }
+run() { local name=$1; shift; printf '== %s\n' "$name"; "$@" >".gates/$name.log" 2>&1; local c=$?; NAMES+=("$name"); CODES+=("$c"); printf '   exit %s\n' "$c"; }
 
 fresh_migrate() {
-  local f; f="$PWD/.scratch/gates/fresh-$$.sqlite"; rm -f "$f"
+  local f; f="$PWD/.gates/fresh-$$.sqlite"; rm -f "$f"
   DATABASE_URL="file:$f" yarn -s prisma migrate deploy || return 1
   node -e '
     const D=require("better-sqlite3"); const d=new D(process.argv[1], {readonly:true});

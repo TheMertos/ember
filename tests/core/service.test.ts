@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { makeDb, testConfig } from "../helpers";
+import { makeDb, testConfig, cleanScratch } from "../helpers";
 import * as store from "@/core/store";
 import { createLink as createLinkSvc, EmberError, type CreateResult } from "@/core/service";
 import { parseFragment } from "@/core/link";
@@ -12,7 +12,7 @@ import type { Config } from "@/core/config";
 
 let db: Db; let dir: string; let cfg: Config;
 const root = path.resolve(".scratch", "svc-" + process.pid);
-afterAll(() => { fs.rmSync(".scratch", { recursive: true, force: true }); });
+afterAll(() => { cleanScratch(); fs.rmSync(root, { recursive: true, force: true }); });
 beforeEach(async () => {
   ({ db, dir } = await makeDb());
   fs.mkdirSync(path.join(root, "src"), { recursive: true });

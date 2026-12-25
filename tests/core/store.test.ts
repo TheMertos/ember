@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import fs from "node:fs";
-import { makeDb } from "../helpers";
+import { makeDb, cleanScratch } from "../helpers";
 import * as store from "@/core/store";
 import { newId } from "@/core/link";
 import type { Db } from "@/core/db";
@@ -13,7 +13,7 @@ const mk = (over: Partial<store.NewLink> = {}): store.NewLink => ({
 });
 
 beforeEach(async () => { ({ db } = await makeDb()); });
-afterAll(() => fs.rmSync(".scratch", { recursive: true, force: true }));
+afterAll(() => cleanScratch());
 
 describe("store", () => {
   it("pragmas: secure_delete on, WAL", async () => {
