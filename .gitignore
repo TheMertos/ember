@@ -15,3 +15,5 @@ e2e-artifacts/
 *.pem
 sbom.json
 .gates/
+.gates-run.log
+tsconfig.tsbuildinfo
